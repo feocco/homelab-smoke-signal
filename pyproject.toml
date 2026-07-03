@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "homelab-smoke-signal"
+version = "0.1.0"
+description = "NAS-side outage smoke signal for Joe Feocco's homelab monitoring stack."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+test = [
+  "pytest>=8,<9",
+]
+
+[project.scripts]
+homelab-smoke-signal = "homelab_smoke_signal.app:main"
+
+[tool.setuptools.packages.find]
+include = ["homelab_smoke_signal*"]
