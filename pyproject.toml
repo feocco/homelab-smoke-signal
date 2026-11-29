@@ -13,6 +13,8 @@ dependencies = []
 [project.optional-dependencies]
 test = [
   "pytest>=8,<9",
+  "pyright>=1.1",
+  "ruff>=0.8",
 ]
 
 [project.scripts]
@@ -20,3 +22,22 @@ homelab-smoke-signal = "homelab_smoke_signal.app:main"
 
 [tool.setuptools.packages.find]
 include = ["homelab_smoke_signal*"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+src = ["homelab_smoke_signal", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "BLE"]
+ignore = ["E501"]
+
+[tool.pyright]
+typeCheckingMode = "basic"
+pythonVersion = "3.13"
+include = [
+  "homelab_smoke_signal",
+  "tests",
+  ".cursor/skills/verify-homelab-smoke-signal/scripts",
+]
+exclude = [".venv", "verify-artifacts"]

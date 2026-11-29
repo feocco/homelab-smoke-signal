@@ -12,7 +12,6 @@ from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
-
 LOGGER = logging.getLogger("homelab-smoke-signal")
 USER_AGENT = "homelab-smoke-signal/1"
 TARGETS_PATH = "/v1/catalog/smoke-signal-targets"
@@ -62,7 +61,7 @@ class Config:
     log_level: str = "INFO"
 
     @classmethod
-    def from_env(cls) -> "Config":
+    def from_env(cls) -> Config:
         return cls(
             homelab_functions_url=os.environ.get(
                 "HOMELAB_FUNCTIONS_URL",

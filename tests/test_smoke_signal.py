@@ -3,7 +3,7 @@ import threading
 import urllib.request
 from http.server import ThreadingHTTPServer
 from pathlib import Path
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
 
 from homelab_smoke_signal.app import (
     CatalogClient,
@@ -167,3 +167,52 @@ def test_health_response_exposes_current_status(tmp_path):
     assert payload["ok"] is True
     assert payload["message"] == "ok"
     assert payload["last_check"] == 123
+
+
+def test_health_probe_stays_http_200_when_targets_are_down(tmp_path):
+    config = Config()
+    catalog = CatalogClient(
+        "http://functions.local",
+        "secret-token",
+        tmp_path / "targets-cache.json",
+        request_timeout_seconds=3,
+        http_client=FakeHttpClient(),
+    )
+    smoke_signal = SmokeSignal(config, catalog)
+    smoke_signal.status.update(
+        {
+            "ok": False,
+            "message": "Grafana is unreachable",
+            "incident_active": True,
+            "last_check": 456,
+        }
+    )
+    server = ThreadingHTTPServer(("127.0.0.1", 0), make_health_handler(smoke_signal))
+    thread = threading.Thread(target=server.serve_forever)
+    thread.start()
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{server.server_port}/health") as response:
+            payload = json.loads(response.read())
+            content_type = response.headers["Content-Type"]
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{server.server_port}/status")
+            raise AssertionError("expected HTTP 404 for a non-probe path")
+        except HTTPError as exc:
+            other_status = exc.code
+    finally:
+        server.shutdown()
+        thread.join()
+
+    assert content_type == "application/json"
+    assert payload["ok"] is False
+    assert payload["message"] == "Grafana is unreachable"
+    assert payload["incident_active"] is True
+    assert other_status == 404
+
+
+def test_image_healthcheck_calls_health_path():
+    dockerfile = (Path(__file__).resolve().parents[1] / "Dockerfile").read_text(encoding="utf-8")
+
+    assert "HEALTHCHECK" in dockerfile
+    assert "/health" in dockerfile
+    assert "SERVICE_PORT" in dockerfile
