@@ -30,6 +30,15 @@ jobs:
       - name: Test
         run: python -m pytest
 
+      - name: Ruff
+        run: python -m ruff check .
+
+      - name: Pyright
+        run: python -m pyright
+
+      - name: Verify
+        run: python .cursor/skills/verify-homelab-smoke-signal/scripts/verify.py
+
   build:
     needs: test
     runs-on: ubuntu-latest

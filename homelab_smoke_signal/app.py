@@ -12,7 +12,6 @@ from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
-
 LOGGER = logging.getLogger("homelab-smoke-signal")
 USER_AGENT = "homelab-smoke-signal/1"
 TARGETS_PATH = "/v1/catalog/smoke-signal-targets"
@@ -62,7 +61,7 @@ class Config:
     log_level: str = "INFO"
 
     @classmethod
-    def from_env(cls) -> "Config":
+    def from_env(cls) -> Config:
         return cls(
             homelab_functions_url=os.environ.get(
                 "HOMELAB_FUNCTIONS_URL",
@@ -160,7 +159,7 @@ class CatalogClient:
             self.last_source = "api"
             self.last_error = ""
             return payload
-        except Exception as exc:  # noqa: BLE001 - cache fallback keeps outage checks alive.
+        except Exception as exc:
             self.last_error = str(exc)
             cached = load_json(self.cache_path, None)
             if isinstance(cached, dict):
@@ -330,7 +329,7 @@ def update_state(
             state["last_notified_at"] = now
             state["last_notification_error"] = ""
             LOGGER.warning("Sent outage notification: %s", message)
-        except Exception as exc:  # noqa: BLE001 - keep watcher alive.
+        except Exception as exc:
             state["last_notification_error"] = str(exc)
             LOGGER.exception("Failed to send outage notification")
 
@@ -400,7 +399,7 @@ class SmokeSignal:
             try:
                 status = self.run_once()
                 LOGGER.info("Check complete: %s", status["message"])
-            except Exception as exc:  # noqa: BLE001 - log and keep watcher alive.
+            except Exception as exc:
                 LOGGER.exception("Smoke Signal check failed")
                 with self.lock:
                     self.status.update(

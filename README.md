@@ -48,6 +48,9 @@ python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -e '.[test]'
 python -m pytest
+python -m ruff check .
+python -m pyright
+python .cursor/skills/verify-homelab-smoke-signal/scripts/verify.py
 docker build .
 ```
 
